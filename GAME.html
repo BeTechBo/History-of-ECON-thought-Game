@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Make or buy? The bakery game</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap">
+<style>
+:root{--bg:#0B2A55;--ink:#F2F2EE;--mut:#C9D3E3;--acc:#F7D154;--line:rgba(242,242,238,.4);--good:#8FE0B2;--bad:#F5A99C;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 48px}
+.chalk{font-family:"Caveat","Patrick Hand","Comic Sans MS",cursive;font-weight:700}
+h1{font-size:clamp(40px,9vw,60px);line-height:1.05;margin:6px 0 10px}
+h2{font-size:30px;line-height:1.15;margin:0}
+p{margin:0 0 12px;max-width:60ch}
+.mut{color:var(--mut)}
+.top{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:15px;color:var(--mut)}
+.bar{height:10px;border:1.5px solid var(--line);border-radius:6px;margin-bottom:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .4s}
+.scene{display:block;width:100%;border-radius:12px;margin-bottom:6px}
+.pilecap{font-size:14px;color:var(--acc);margin-bottom:12px}
+.card{border:2.5px solid var(--ink);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.jobhead{display:flex;align-items:center;gap:14px}
+.big{font-size:52px;line-height:1}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pill{border:1.5px solid var(--line);border-radius:99px;padding:3px 12px;font-size:14px;color:var(--mut)}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+button{font:inherit;color:var(--ink);background:none;border:2.5px solid var(--ink);border-radius:10px;padding:12px 14px;text-align:left;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--acc)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+button b{display:block;font-size:19px}
+button span{font-size:14px;color:var(--mut)}
+.go{border-color:var(--acc);color:var(--acc);text-align:center;font-size:19px;font-weight:600;width:100%}
+.rows{display:grid;gap:10px;margin:4px 0 14px}
+.row{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}
+.row small{color:var(--mut);font-size:14px;flex-basis:100%}
+.row.best{border-color:var(--good)}
+.row.pick{border-width:2.5px;border-color:var(--acc)}
+.tag{font-size:14px;color:var(--good)}
+.verdict{font-size:24px;margin:0 0 8px}
+.ok{color:var(--good)}.no{color:var(--bad)}
+.stat{display:flex;flex-wrap:wrap;gap:12px 28px;margin:12px 0 16px}
+.stat div{min-width:120px}
+.stat strong{display:block;font-size:34px;line-height:1.1}
+ul{padding-left:20px;margin:8px 0 16px}li{margin-bottom:8px;max-width:60ch}
+.foot{font-size:13px;color:var(--mut);margin-top:20px}
+.start{display:block;width:100%;text-align:center;font-family:"Caveat","Patrick Hand","Comic Sans MS",cursive;font-size:30px;font-weight:700;background:var(--acc);color:#0B2A55;border:2.5px solid var(--acc);border-radius:14px;padding:12px 16px;box-shadow:0 5px 0 #B8952A;transition:transform .12s,box-shadow .12s}
+.start:hover:not(:disabled){border-color:var(--acc);transform:translateY(-2px);box-shadow:0 7px 0 #B8952A}
+.start:active{transform:translateY(3px);box-shadow:0 2px 0 #B8952A}
+.risk{margin:12px 0 0;font-size:15px}
+.risk-low b{color:var(--good)}.risk-medium b{color:var(--acc)}.risk-high b{color:var(--bad)}
+.story{margin-top:12px;padding:10px 12px;border:1.5px dashed var(--acc);border-radius:10px;font-size:15px}
+.story p{margin:0}
+.lvlcap{margin:0 0 8px;font-size:15px;color:var(--mut)}
+.lvls{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 16px}
+.lvl{text-align:center;padding:10px 8px}
+.lvl.on{border-color:var(--acc);background:rgba(247,209,84,.14)}
+.lvl.on b{color:var(--acc)}
+@media (prefers-reduced-motion:no-preference){.start{animation:pulse 2s ease-in-out infinite}.start:hover{animation:none}@keyframes pulse{50%{transform:scale(1.03)}}}
+.drive{transform:translateX(-250px)}
+.pop{transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:no-preference){
+.drive{animation:drive 1.2s ease-out forwards}
+.pop{animation:pop .5s ease-out}
+.card{animation:in .25s ease-out}
+@keyframes drive{from{transform:translateX(0)}to{transform:translateX(-250px)}}
+@keyframes pop{from{transform:scale(0)}60%{transform:scale(1.3)}to{transform:scale(1)}}
+@keyframes in{from{opacity:.4}to{opacity:1}}}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"></main>
+<script>
+var START=700;
+var J=[
+{e:"🌾",n:"Plain flour",d:"You need 200 kg of ordinary flour every week.",c:["Dozens of suppliers sell it","Nothing special about it"],b:[95,5,0],k:[95,20,0],m:130,w:"Plain goods with many sellers are easy to find and easy to swap. The market is cheapest."},
+{e:"🧽",n:"Cleaning the delivery van",d:"The van needs a clean every week.",c:["Many cleaning firms nearby","Anyone can do the job"],b:[55,5,0],k:[60,15,0],m:70,w:"A simple job with many suppliers. Hiring someone and managing them costs more than paying for the service."},
+{e:"📦",n:"Branded cake boxes",d:"Boxes with your logo, made with a mold built only for you.",c:["The mold fits only your boxes","Few makers can build it"],b:[70,20,55],k:[75,25,20],m:95,w:"After you pay for a mold made for one buyer, the supplier knows you are stuck and can raise the price. This is hold-up risk. Doing it yourself removes it."},
+{e:"🧪",n:"Secret sourdough starter",d:"Your signature bread depends on a starter that only one lab can grow.",c:["Only one supplier can do it","Quality is hard to check"],b:[80,20,90],k:[85,30,50],m:100,w:"Very special and uncertain. No contract can cover everything that might go wrong, so owning it is safest, as long as you can still manage it."},
+{e:"🧾",n:"Payroll paperwork",d:"Pay slips and tax forms every month.",c:["Many accounting firms offer it","Same for every business"],b:[35,5,0],k:[40,15,0],m:50,w:"Another standard job. The market is cheap and there is no hold-up risk, so adding it to your own to-do pile is not worth it."},
+{e:"🥐",n:"Seasonal pastry line",d:"A holiday pastry line that uses your ovens and a partner’s recipe.",c:["A few suppliers could do it","Some of the setup is special to you"],b:[90,15,35],k:[95,25,10],m:120,w:"In the middle, the three options are close. Owning is cheaper only while your management load is light. A contract gives most of the safety without the extra managing."}
+];
+var NAMES={make:"Make it ourselves",buy:"Buy on the market",con:"Long-term contract"};
+var SUB={make:"Do it inside the bakery",buy:"Pay a supplier each time",con:"Agree the terms up front"};
+var ICON={make:"🏠",buy:"🛒",con:"📝"};
+var RISK=["low","low","high","high","low","medium"];
+var RWHY=["you can switch supplier any time","many firms could do it","only one maker, and the mold fits only you","only one lab can do it","many firms offer it","a few suppliers, and some setup is special to you"];
+var S,app=document.getElementById("app");
+function mg(n){n=n+1;return 4*n*n}
+function costs(j,m){return{make:j.m+mg(m),buy:j.b[0]+j.b[1]+j.b[2],con:j.k[0]+j.k[1]+j.k[2]}}
+function best(c){return Object.keys(c).reduce(function(a,k){return c[k]<c[a]?k:a},"make")}
+function parts(j,k,m){if(k==="make")return"own cost $"+j.m+" + managing $"+mg(m);var a=k==="buy"?j.b:j.k;return"price $"+a[0]+" + "+(k==="buy"?"finding and negotiating":"drafting the contract")+" $"+a[1]+" + hold-up risk $"+a[2]}
+function ideal(){var m=0,t=0;J.forEach(function(j){var c=costs(j,m),b=best(c);t+=c[b];if(b==="make")m++});return t}
+function levels(){return'<div class="lvls" role="group" aria-label="Difficulty">'+[["Easy",700],["Medium",650],["Hard",590]].map(function(l){return'<button class="lvl'+(START===l[1]?' on':'')+'" data-a="lvl" data-v="'+l[1]+'" aria-pressed="'+(START===l[1])+'"><b>'+l[0]+'</b><span>$'+l[1]+'</span></button>'}).join("")+'</div>'}
+function reset(){S={i:0,st:[],cash:START,hits:0,p:null,go:false}}
+function scene(p){var n=S.st.length,h='<svg class="scene" viewBox="0 0 680 210" role="img" aria-label="Your bakery with '+n+' jobs done in-house"><rect width="680" height="210" fill="#123A70"/><polygon points="10,72 165,32 320,72" fill="#8A4B2A"/>';
+for(var i=0;i<8;i++)h+='<rect x="'+(20+i*36.25)+'" y="72" width="36.25" height="16" fill="'+(i%2?"#F2F2EE":"#E4695A")+'"/>';
+h+='<rect x="20" y="88" width="290" height="82" fill="#F2D9A8"/><text class="chalk" x="165" y="64" text-anchor="middle" font-size="22" fill="#FFF">BAKERY</text>';
+for(i=0;i<6;i++){var x=26+i*35;if(i<n){h+='<g'+(p&&p.k==="make"&&i===n-1?' class="pop"':'')+'><rect x="'+x+'" y="128" width="30" height="34" rx="3" fill="#8A5A3B"/><text x="'+(x+15)+'" y="152" font-size="20" text-anchor="middle">'+S.st[i]+'</text></g>'}else h+='<rect x="'+x+'" y="128" width="30" height="34" rx="3" fill="none" stroke="#B59A6B" stroke-dasharray="3 3"/>'}
+h+='<rect x="252" y="162" width="54" height="8" fill="#8A5A3B"/><text x="290" y="158" font-size="26" text-anchor="middle">🧑‍💼</text>';
+for(i=0;i<Math.min(n,8);i++)h+='<rect x="256" y="'+(162-5*(i+1))+'" width="22" height="4" fill="#FFF" stroke="#9AA"/>';
+h+='<rect y="170" width="680" height="40" fill="#08203F"/><line x1="0" y1="190" x2="680" y2="190" stroke="#F2F2EE" stroke-width="2" stroke-dasharray="14 12" opacity=".5"/>';
+h+='<rect x="470" y="92" width="190" height="12" fill="#2F7F76"/><rect x="470" y="104" width="190" height="66" fill="#4FB3A5"/><text class="chalk" x="565" y="146" text-anchor="middle" font-size="26" fill="#0B2A55">MARKET</text>';
+var dr=p&&p.k!=="make";
+h+='<g transform="translate(540,168)"><g'+(dr?' class="drive"':'')+'><text font-size="34">🚚</text>'+(dr&&p.k==="con"?'<text x="6" y="-38" font-size="22">📝</text>':'')+'</g></g></svg>';
+return h}
+function topbar(){var w=Math.max(0,Math.round(100*S.cash/START));return'<div class="top"><span>Job '+Math.min(S.i+1,J.length)+' of '+J.length+'</span><span>'+"⭐".repeat(S.hits)+(S.hits?"":"no stars yet")+'</span><span>Cash $'+S.cash+'</span></div><div class="bar" aria-hidden="true"><i style="width:'+w+'%;'+(S.cash<0?'background:var(--bad)':'')+'"></i></div>'}
+function start(){reset();app.innerHTML='<p class="mut chalk" style="font-size:26px;margin:0">History of Economic Thought · ECON 4091</p><h1 class="chalk">Make or buy? 🥐</h1><p class="chalk" style="font-size:24px;color:var(--acc);margin:0 0 12px">Course instructor: Dr. Heba Mekawy</p>'+scene(null)+'<div class="card"><p>You run a small bakery with $'+START+' in cash. Six jobs need doing. For each one, choose: do it yourself, buy it from the market, or sign a long-term contract.</p><p>Spend as little as you can. Watch the boss’s desk: every job you take in-house adds to the pile and makes the next one harder to manage.</p><p class="lvlcap">Choose your level:</p>'+levels()+'<button class="start" data-a="next">▶ Start the game</button></div><p class="foot">Based on Coase (1937) and Williamson (1985).</p>'}
+function round(){var j=J[S.i],p=S.p,h=topbar()+scene(p);
+h+='<p class="pilecap">Boss’s to-do pile: managing the next in-house job adds +$'+mg(S.st.length)+'</p>';
+h+='<div class="card"><div class="jobhead"><span class="big" aria-hidden="true">'+j.e+'</span><div><h2 class="chalk">'+j.n+'</h2><p style="margin:0">'+j.d+'</p></div></div><div class="pills">'+j.c.map(function(x){return'<span class="pill">'+x+'</span>'}).join("")+'</div><p class="risk risk-'+RISK[S.i]+'">Hold-up risk: <b>'+RISK[S.i]+'</b> · '+RWHY[S.i]+'</p>'+'</div>';
+h+='<div class="choices">'+["make","buy","con"].map(function(k){return'<button data-a="pick" data-k="'+k+'"'+(p?' disabled':'')+'><b>'+ICON[k]+' '+NAMES[k]+'</b><span>'+SUB[k]+'</span></button>'}).join("")+'</div>';
+if(p){var cc=p.c,b=p.b,ok=p.k===b;
+h+='<div class="card" style="margin-top:14px" aria-live="polite"><p class="verdict chalk '+(ok?"ok":"no")+'">'+(ok?"Best choice! ⭐":"A cheaper option existed: "+NAMES[b]+", saving $"+(cc[p.k]-cc[b])+".")+'</p><div class="rows">'+["make","buy","con"].map(function(k){return'<div class="row'+(k===b?" best":"")+(k===p.k?" pick":"")+'"><span>'+NAMES[k]+(k===p.k?" (your pick)":"")+(k===b?' <span class="tag">lowest</span>':"")+'</span><strong>$'+cc[k]+'</strong><small>'+parts(j,k,p.m)+'</small></div>'}).join("")+'</div><p>'+j.w+'</p><button class="go" data-a="next">'+(S.i===J.length-1?"See results":"Next job")+'</button></div>'}
+else h+='<p class="foot">Hold-up risk: the chance a supplier raises the price after you have invested in the relationship.</p>';
+app.innerHTML=h}
+function pick(k){var j=J[S.i],m=S.st.length,c=costs(j,m),b=best(c);S.cash-=c[k];if(k===b)S.hits++;S.p={k:k,b:b,c:c,m:m};if(k==="make")S.st.push(j.e);round()}
+function next(){if(S.p){S.p=null;S.i++}if(S.i>=J.length)end();else round()}
+function end(){var id=ideal(),spent=START-S.cash,d=spent-id,msg=S.cash<0?"Over budget: the bakery ran out of cash.":S.hits===6?"Coase would hire you.":S.hits>=4?"A solid manager.":"Keep practicing: the answer changes with the job.";
+app.innerHTML='<h1 class="chalk">Results</h1>'+scene(null)+'<div class="card"><p class="verdict chalk" style="font-size:28px">'+msg+'</p><div class="stat"><div><strong>'+S.hits+' / '+J.length+' ⭐</strong><span class="mut">best choices</span></div><div><strong>$'+spent+'</strong><span class="mut">your total cost</span></div><div><strong>$'+id+'</strong><span class="mut">lowest possible</span></div></div><p>'+(d===0?"You matched the lowest possible cost.":"You paid $"+d+" more than the lowest possible total.")+'</p><h2 class="chalk">What the game shows</h2><ul><li>Using the market is not free: finding and negotiating cost money. That is why firms exist (Coase, 1937).</li><li>When a job needs a special investment, the buyer can be held up. Owning the job, or tying it down with a contract, protects against this (Williamson, 1985).</li><li>Managing inside the firm also gets harder as it grows, so a firm stops expanding where in-house cost meets market cost. This is the boundary of the firm.</li></ul><button class="go" data-a="again">Play again</button></div>'}
+app.addEventListener("click",function(e){var t=e.target.closest("[data-a]");if(!t||t.disabled)return;var a=t.getAttribute("data-a");if(a==="pick")pick(t.getAttribute("data-k"));else if(a==="next"){if(!S.go){S.go=true;round()}else next()}else if(a==="again")start();else if(a==="lvl"){START=+t.getAttribute("data-v");start()}});
+start();
+</script>
+</body>
+</html>
